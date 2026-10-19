@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: plant-care-tracker
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: plant-care-tracker
+  template:
+    metadata:
+      labels:
+        app: plant-care-tracker
+    spec:
+      containers:
+        - name: plant-care-tracker
+          image: plant-care-tracker:ci
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: plant-care-tracker-service
+spec:
+  selector:
+    app: plant-care-tracker
+  ports:
+    - protocol: TCP
+      port: 8080
+      targetPort: 8080
+  type: NodePort
