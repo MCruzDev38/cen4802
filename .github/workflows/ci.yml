@@ -37,6 +37,26 @@ jobs:
       - name: Build Docker image
         run: docker build -t plant-care-tracker:ci .
 
+      - name: Start application container
+        run: docker run -d --name plant-care-test -p 8080:8080 plant-care-tracker:ci
+
+      - name: Wait for application
+        run: |
+          for i in {1..30}; do
+            if curl -f http://localhost:8080/; then
+              echo "Application is ready"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Application failed to start"
+          docker logs plant-care-test
+          exit 1
+
+      - name: Run automated performance test
+        shell: pwsh
+        run: ./performance-tests/load-test.ps1
+
       - name: Save Docker image
         run: docker save plant-care-tracker:ci -o plant-care-tracker-ci.tar
 
